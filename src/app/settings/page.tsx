@@ -6,8 +6,12 @@ import { User, Bell, Shield, Database, Check } from 'lucide-react';
 import { ToggleSwitch } from '@/components/ui/toggle-switch';
 import { useState } from 'react';
 
+import { api } from '@/lib/api';
+import { useQueryClient } from '@tanstack/react-query';
+
 export default function SettingsPage() {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [notifications, setNotifications] = useState({
     newApplicants: true,
     statusChanges: true,
@@ -15,6 +19,8 @@ export default function SettingsPage() {
   });
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [resetMessage, setResetMessage] = useState('');
 
   const handleSave = () => {
     setIsSaving(true);
@@ -23,6 +29,21 @@ export default function SettingsPage() {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     }, 1000);
+  };
+
+  const handleResetDemoData = async () => {
+    setIsResetting(true);
+    setResetMessage('');
+    try {
+      await api.session.reset();
+      queryClient.invalidateQueries();
+      setResetMessage('Demo data reset successfully.');
+      setTimeout(() => setResetMessage(''), 3000);
+    } catch (err: any) {
+      setResetMessage(err.message || 'Failed to reset demo data.');
+    } finally {
+      setIsResetting(false);
+    }
   };
 
   return (
@@ -146,9 +167,16 @@ export default function SettingsPage() {
             <button className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium">
               Export All Data
             </button>
-            <button className="px-6 py-2.5 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition-colors font-medium">
-              Reset Demo Data
+            <button
+              onClick={handleResetDemoData}
+              disabled={isResetting}
+              className="px-6 py-2.5 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 disabled:opacity-50 transition-colors font-medium ml-3"
+            >
+              {isResetting ? 'Resetting...' : 'Reset Demo Data'}
             </button>
+            {resetMessage && (
+              <p className="text-xs font-semibold text-gray-600 mt-2">{resetMessage}</p>
+            )}
           </div>
         </div>
 

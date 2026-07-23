@@ -40,20 +40,29 @@ async function request<T>(
     headers,
   });
 
-  if (response.status === 401) {
-    // Token expired or invalid
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('token');
-    }
-    throw new ApiError(401, 'Session expired. Please log in again.');
-  }
-
   if (!response.ok) {
-    const error: ApiErrorResponse = await response.json();
-    throw new ApiError(error.statusCode, error.message || 'An error occurred');
+    let errorMessage = 'An error occurred';
+    let statusCode = response.status;
+    try {
+      const error: ApiErrorResponse = await response.json();
+      errorMessage = error.message || errorMessage;
+      statusCode = error.statusCode || statusCode;
+    } catch {
+      errorMessage = response.statusText || errorMessage;
+    }
+
+    if (response.status === 401 && endpoint !== '/auth/login') {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('token');
+        localStorage.removeItem('token_expires_at');
+        window.dispatchEvent(new CustomEvent('auth:session-expired'));
+      }
+      throw new ApiError(401, 'Session expired. Please log in again.');
+    }
+
+    throw new ApiError(statusCode, errorMessage);
   }
 
-  // For 204 No Content responses
   if (response.status === 204) {
     return {} as T;
   }

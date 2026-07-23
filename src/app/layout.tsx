@@ -24,7 +24,9 @@ export const metadata: Metadata = {
   title: "INFNOVA Applicant Desk",
   description: "Internship applicant management dashboard",
   icons: {
-    icon: '/favicon.ico/infnova.jpg',
+    icon: '/infnova.jpg',
+    shortcut: '/infnova.jpg',
+    apple: '/infnova.jpg',
   },
 };
 
@@ -36,9 +38,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <Providers>
           <AuthProvider>{children}</AuthProvider>
         </Providers>

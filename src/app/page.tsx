@@ -1,16 +1,6 @@
-'use client';
-
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { LoadingScreen } from '@/components/loading-screen';
+import { redirect } from 'next/navigation';
 
 export default function Home() {
-  const router = useRouter();
-
-  useEffect(() => {
-    // Always redirect to login page first
-    router.push('/login');
-  }, [router]);
-
-  return <LoadingScreen />;
+  // Instant server-side redirect directly to login page
+  redirect('/login');
 }

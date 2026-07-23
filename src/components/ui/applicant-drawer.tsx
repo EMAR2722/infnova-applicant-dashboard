@@ -15,17 +15,34 @@ interface ApplicantDrawerProps {
 export function ApplicantDrawer({ applicantId, isOpen, onClose }: ApplicantDrawerProps) {
   const [applicant, setApplicant] = useState<Applicant | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [notes, setNotes] = useState('');
+  const [isSavingNotes, setIsSavingNotes] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
     if (isOpen && applicantId) {
       setIsLoading(true);
       api.applicants.get(applicantId)
-        .then(setApplicant)
+        .then((data) => {
+          setApplicant(data);
+          setNotes(data.notes || '');
+        })
         .catch(console.error)
         .finally(() => setIsLoading(false));
     }
   }, [isOpen, applicantId]);
+
+  const handleSaveNotes = async () => {
+    setIsSavingNotes(true);
+    try {
+      await api.applicants.updateNotes(applicantId, notes || null);
+      queryClient.invalidateQueries({ queryKey: ['applicants'] });
+    } catch (err) {
+      console.error('Failed to save notes:', err);
+    } finally {
+      setIsSavingNotes(false);
+    }
+  };
 
   const updateStatusMutation = useMutation({
     mutationFn: (status: string) => api.applicants.updateStatus(applicantId, status),
@@ -164,18 +181,25 @@ export function ApplicantDrawer({ applicantId, isOpen, onClose }: ApplicantDrawe
 
               {/* Notes */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-700 mb-2">Notes</h4>
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-sm font-semibold text-gray-700">Notes</h4>
+                  <button
+                    onClick={handleSaveNotes}
+                    disabled={isSavingNotes || notes === (applicant.notes || '')}
+                    className="px-3 py-1 bg-orange-600 text-white text-xs font-medium rounded-md hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    {isSavingNotes ? 'Saving...' : 'Save Notes'}
+                  </button>
+                </div>
                 <textarea
-                  value={applicant.notes || ''}
-                  onChange={(e) => {
-                    api.applicants.updateNotes(applicantId, e.target.value)
-                      .then(() => queryClient.invalidateQueries({ queryKey: ['applicants'] }))
-                      .catch(console.error);
-                  }}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  maxLength={1000}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none resize-none"
                   rows={4}
                   placeholder="Add notes about this applicant..."
                 />
+                <p className="text-xs text-gray-400 text-right mt-1">{notes.length}/1000</p>
               </div>
 
               {/* Actions */}

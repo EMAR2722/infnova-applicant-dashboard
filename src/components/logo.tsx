@@ -7,6 +7,8 @@ export function Logo({ className = '' }: { className?: string }) {
       alt="INFNOVA Technologies"
       width={120}
       height={40}
+      priority
+      loading="eager"
       className={className}
     />
   );

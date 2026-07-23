@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { ApplicantSummary, ApplicantFilters } from '@/lib/types';
-import { Loader2, AlertCircle, Clock, FileText, Check, X as XIcon, Star, Calendar } from 'lucide-react';
+import { Loader2, AlertCircle, Clock, FileText, Check, X as XIcon, Star, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ApplicantDrawer } from '@/components/ui/applicant-drawer';
 import { CardSkeleton, TableRowSkeleton } from '@/components/ui/skeleton';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -77,10 +77,14 @@ export default function ReviewQueuePage() {
             <div className="h-4 bg-gray-200 rounded animate-pulse w-64 mt-2" />
           </div>
           <div className="bg-white rounded-2xl border border-gray-200 p-4">
-            <div className="space-y-3">
-              {[...Array(5)].map((_, i) => (
-                <TableRowSkeleton key={i} />
-              ))}
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <tbody>
+                  {[...Array(5)].map((_, i) => (
+                    <TableRowSkeleton key={i} />
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -245,7 +249,7 @@ export default function ReviewQueuePage() {
                     disabled={meta.page === 1}
                     className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
                   >
-                    <Clock className="w-5 h-5 rotate-180" />
+                    <ChevronLeft className="w-5 h-5" />
                   </button>
                   <span className="text-sm font-medium text-gray-700">
                     Page {meta.page} of {meta.totalPages}
@@ -255,7 +259,7 @@ export default function ReviewQueuePage() {
                     disabled={meta.page === meta.totalPages}
                     className="p-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
                   >
-                    <Clock className="w-5 h-5" />
+                    <ChevronRight className="w-5 h-5" />
                   </button>
                 </div>
               </div>

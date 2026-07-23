@@ -125,10 +125,14 @@ export default function ApplicantsPage() {
           </div>
           <div className="bg-white rounded-2xl border border-gray-200 p-4">
             <div className="h-10 bg-gray-200 rounded animate-pulse w-full mb-4" />
-            <div className="space-y-3">
-              {[...Array(5)].map((_, i) => (
-                <TableRowSkeleton key={i} />
-              ))}
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <tbody>
+                  {[...Array(5)].map((_, i) => (
+                    <TableRowSkeleton key={i} />
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
